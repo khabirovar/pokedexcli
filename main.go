@@ -1,12 +1,16 @@
 package main
 
 import (
-	"fmt"
 	"bufio"
+	"fmt"
 	"os"
 )
 
 func main() {
+	config := Config{
+		Next:     "https://pokeapi.co/api/v2/location?offset=0&limit=20",
+		Previous: "",
+	}
 	register := initRegister()
 	scanner := bufio.NewScanner(os.Stdin)
 	for {
@@ -18,6 +22,9 @@ func main() {
 			fmt.Println("Unknown command")
 			continue
 		}
-		register[cmd].callback()
+		err := register[cmd].callback(&config)
+		if err != nil {
+			fmt.Println(err)
+		}
 	}
 }
