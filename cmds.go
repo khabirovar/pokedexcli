@@ -33,6 +33,11 @@ func initRegister() map[string]cliCommand {
 			description: "Displays next 20 cities",
 			callback:    commandMap,
 		},
+		"mapb": {
+			name:        "mapb",
+			description: "Displays pevious 20 cities",
+			callback:    commandMapB,
+		},
 	}
 }
 
@@ -57,6 +62,24 @@ func commandMap(config *Config) error {
 		return fmt.Errorf("We have reached the ending")
 	}
 	locationResponse, err := GetLocationResponse(config.Next)
+	if err != nil {
+		return err
+	}
+
+	config.Next = locationResponse.Next
+	config.Previous = locationResponse.Previous
+
+	for _, city := range locationResponse.Results {
+		fmt.Println(city.Name)
+	}
+	return nil
+}
+
+func commandMapB(config *Config) error {
+	if config.Previous == "" {
+		return fmt.Errorf("We have reached the begining")
+	}
+	locationResponse, err := GetLocationResponse(config.Previous)
 	if err != nil {
 		return err
 	}
