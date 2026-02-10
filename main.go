@@ -10,6 +10,7 @@ func main() {
 	config := Config{
 		Next:     "https://pokeapi.co/api/v2/location-area?offset=0&limit=20",
 		Previous: "",
+		Cache:    nil,
 	}
 	register := initRegister()
 	scanner := bufio.NewScanner(os.Stdin)

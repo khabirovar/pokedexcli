@@ -1,9 +1,14 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
+	"time"
+
+	"github.com/khabirovar/pokedexcli/internal/pokecache"
 )
 
 type Location struct {
@@ -18,16 +23,31 @@ type LocationResponse struct {
 	Results  []Location `json:results`
 }
 
-func GetLocationResponse(url string) (LocationResponse, error) {
-
-	res, err := http.Get(url)
-	if err != nil {
-		return LocationResponse{}, fmt.Errorf("Error getting response: %w", err)
+func GetLocationResponse(url string, config *Config) (LocationResponse, error) {
+	if config.Cache == nil {
+		config.Cache = pokecache.NewCache(10 * time.Second)
 	}
-	defer res.Body.Close()
+
+	value, ok := config.Cache.Get(url)
+	body := bytes.NewReader(value)
+
+	if !ok {
+		res, err := http.Get(url)
+		if err != nil {
+			return LocationResponse{}, fmt.Errorf("Error getting response: %w", err)
+		}
+		defer res.Body.Close()
+
+		value, err = io.ReadAll(res.Body)
+		if err != nil {
+			return LocationResponse{}, fmt.Errorf("Error converting body to bytes: %w", err)
+		}
+		body = bytes.NewReader(value)
+		config.Cache.Add(url, value)
+	}
 
 	var locationResponse LocationResponse
-	err = json.NewDecoder(res.Body).Decode(&locationResponse)
+	err := json.NewDecoder(body).Decode(&locationResponse)
 	if err != nil {
 		return LocationResponse{}, fmt.Errorf("Json decoding error: %w", err)
 	}

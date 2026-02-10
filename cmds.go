@@ -2,12 +2,14 @@ package main
 
 import (
 	"fmt"
+	"github.com/khabirovar/pokedexcli/internal/pokecache"
 	"os"
 )
 
 type Config struct {
 	Next     string
 	Previous string
+	Cache    *pokecache.Cache
 }
 
 type cliCommand struct {
@@ -61,7 +63,7 @@ func commandMap(config *Config) error {
 	if config.Next == "" {
 		return fmt.Errorf("We have reached the ending")
 	}
-	locationResponse, err := GetLocationResponse(config.Next)
+	locationResponse, err := GetLocationResponse(config.Next, config)
 	if err != nil {
 		return err
 	}
@@ -79,7 +81,7 @@ func commandMapB(config *Config) error {
 	if config.Previous == "" {
 		return fmt.Errorf("We have reached the begining")
 	}
-	locationResponse, err := GetLocationResponse(config.Previous)
+	locationResponse, err := GetLocationResponse(config.Previous, config)
 	if err != nil {
 		return err
 	}
