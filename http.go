@@ -117,12 +117,12 @@ type StatsData struct {
 }
 
 type Pokemon struct {
-	ID      int            `json:"id"`
-	Name    string         `json:"name"`
-	Height  int            `json:"height"`
-	Weighht int            `json:"weight"`
-	Types   []string       `json:"-"`
-	Stats   map[string]int `json:"-"`
+	ID     int            `json:"id"`
+	Name   string         `json:"name"`
+	Height int            `json:"height"`
+	Weight int            `json:"weight"`
+	Types  []string       `json:"-"`
+	Stats  map[string]int `json:"-"`
 }
 
 func GetPokemonInfo(url string, config *Config) (Pokemon, error) {

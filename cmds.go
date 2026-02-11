@@ -52,6 +52,16 @@ func initRegister() map[string]cliCommand {
 			description: "Catch pokemon",
 			callback:    commandCatch,
 		},
+		"inspect": {
+			name:        "inspect",
+			description: "Displays pokemon description",
+			callback:    commandInspect,
+		},
+		"pokedex": {
+			name: "pokedex",
+			description: "Displays list of your catched pokemons",
+			callback: commandPokedex,
+		},
 	}
 }
 
@@ -134,6 +144,34 @@ func commandCatch(param string, config *Config) error {
 		config.Pokedex[param] = pokemon
 	} else {
 		fmt.Printf("%s escaped!\n", param)
+	}
+	return nil
+}
+
+func commandInspect(param string, config *Config) error {
+	pokemon, ok := config.Pokedex[param]
+	if !ok {
+		return fmt.Errorf("you have not caught that pokemon")
+	}
+
+	fmt.Printf("Name: %v\n", pokemon.Name)
+	fmt.Printf("Height: %v\n", pokemon.Height)
+	fmt.Printf("Weight: %v\n", pokemon.Weight)
+	fmt.Println("Stats:")
+	for key, val := range pokemon.Stats {
+		fmt.Printf("  -%s: %d\n", key, val)
+	}
+	fmt.Println("Types:")
+	for _, val := range pokemon.Types {
+		fmt.Printf("  - %s\n", val)
+	}
+	return nil
+}
+
+func commandPokedex(param string, config *Config) error {
+	fmt.Println("Your Pokedex:")
+	for key := range config.Pokedex {
+		fmt.Printf(" - %s\n", key)
 	}
 	return nil
 }
