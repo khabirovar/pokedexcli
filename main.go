@@ -23,7 +23,13 @@ func main() {
 			fmt.Println("Unknown command")
 			continue
 		}
-		err := register[cmd].callback(&config)
+		var param string
+		if len(line) >= 2 {
+			param = line[1]
+		} else {
+			param = ""
+		}
+		err := register[cmd].callback(param, &config)
 		if err != nil {
 			fmt.Println(err)
 		}

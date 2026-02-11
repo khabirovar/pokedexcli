@@ -15,7 +15,7 @@ type Config struct {
 type cliCommand struct {
 	name        string
 	description string
-	callback    func(*Config) error
+	callback    func(string, *Config) error
 }
 
 func initRegister() map[string]cliCommand {
@@ -40,16 +40,21 @@ func initRegister() map[string]cliCommand {
 			description: "Displays pevious 20 cities",
 			callback:    commandMapB,
 		},
+		"explore": {
+			name:        "explore",
+			description: "Displays pokemons in the area",
+			callback:    commandExplore,
+		},
 	}
 }
 
-func commandExit(config *Config) error {
+func commandExit(param string, config *Config) error {
 	fmt.Println("Closing the Pokedex... Goodbye!")
 	os.Exit(0)
 	return nil
 }
 
-func commandHelp(config *Config) error {
+func commandHelp(param string, config *Config) error {
 	fmt.Println("Welcome to the Pokedex!")
 	fmt.Printf("Usage:\n\n")
 
@@ -59,7 +64,7 @@ func commandHelp(config *Config) error {
 	return nil
 }
 
-func commandMap(config *Config) error {
+func commandMap(param string, config *Config) error {
 	if config.Next == "" {
 		return fmt.Errorf("We have reached the ending")
 	}
@@ -77,7 +82,7 @@ func commandMap(config *Config) error {
 	return nil
 }
 
-func commandMapB(config *Config) error {
+func commandMapB(param string, config *Config) error {
 	if config.Previous == "" {
 		return fmt.Errorf("We have reached the begining")
 	}
@@ -91,6 +96,20 @@ func commandMapB(config *Config) error {
 
 	for _, city := range locationResponse.Results {
 		fmt.Println(city.Name)
+	}
+	return nil
+}
+
+func commandExplore(param string, config *Config) error {
+	url := "https://pokeapi.co/api/v2/location-area/" + param
+	exploreResponse, err := GetExploreResponse(url, config)
+	if err != nil {
+		return err
+	}
+	fmt.Printf("Exploring %s...\n", param)
+	fmt.Println("Found Pokemon:")
+	for _, enc := range exploreResponse.Encounters {
+		fmt.Printf(" - %s\n", enc.Pokemon.Name)
 	}
 	return nil
 }
