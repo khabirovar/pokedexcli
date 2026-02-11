@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"github.com/khabirovar/pokedexcli/internal/pokecache"
+	"math/rand"
 	"os"
 )
 
@@ -10,6 +11,7 @@ type Config struct {
 	Next     string
 	Previous string
 	Cache    *pokecache.Cache
+	Pokedex  map[string]Pokemon
 }
 
 type cliCommand struct {
@@ -44,6 +46,11 @@ func initRegister() map[string]cliCommand {
 			name:        "explore",
 			description: "Displays pokemons in the area",
 			callback:    commandExplore,
+		},
+		"catch": {
+			name:        "catch",
+			description: "Catch pokemon",
+			callback:    commandCatch,
 		},
 	}
 }
@@ -110,6 +117,23 @@ func commandExplore(param string, config *Config) error {
 	fmt.Println("Found Pokemon:")
 	for _, enc := range exploreResponse.Encounters {
 		fmt.Printf(" - %s\n", enc.Pokemon.Name)
+	}
+	return nil
+}
+
+func commandCatch(param string, config *Config) error {
+	fmt.Printf("Throwing a Pokeball at %s...\n", param)
+	url := "https://pokeapi.co/api/v2/pokemon/" + param
+	pokemon, err := GetPokemonInfo(url, config)
+	if err != nil {
+		return err
+	}
+	chance := rand.Intn(100)
+	if chance >= 50 {
+		fmt.Printf("%s was caught!\n", param)
+		config.Pokedex[param] = pokemon
+	} else {
+		fmt.Printf("%s escaped!\n", param)
 	}
 	return nil
 }

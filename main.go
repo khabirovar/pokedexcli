@@ -11,6 +11,7 @@ func main() {
 		Next:     "https://pokeapi.co/api/v2/location-area?offset=0&limit=20",
 		Previous: "",
 		Cache:    nil,
+		Pokedex:  make(map[string]Pokemon),
 	}
 	register := initRegister()
 	scanner := bufio.NewScanner(os.Stdin)

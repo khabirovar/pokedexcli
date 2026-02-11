@@ -98,3 +98,70 @@ func GetExploreResponse(url string, config *Config) (ExploreResponse, error) {
 
 	return exploreResponse, nil
 }
+
+type TypesData struct {
+	TypesInfo []struct {
+		Type struct {
+			Name string `json:"name"`
+		} `json:"type"`
+	} `json:"types"`
+}
+
+type StatsData struct {
+	Stats []struct {
+		Value int `json:"base_stat"`
+		Stat  struct {
+			Name string `json:"name"`
+		} `json:"stat"`
+	} `json:"stats"`
+}
+
+type Pokemon struct {
+	ID      int            `json:"id"`
+	Name    string         `json:"name"`
+	Height  int            `json:"height"`
+	Weighht int            `json:"weight"`
+	Types   []string       `json:"-"`
+	Stats   map[string]int `json:"-"`
+}
+
+func GetPokemonInfo(url string, config *Config) (Pokemon, error) {
+	res, err := http.Get(url)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	defer res.Body.Close()
+
+	value, err := io.ReadAll(res.Body)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	var typesData TypesData
+	err = json.NewDecoder(bytes.NewReader(value)).Decode(&typesData)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	types := make([]string, 0, 5)
+	for _, info := range typesData.TypesInfo {
+		types = append(types, info.Type.Name)
+	}
+
+	var statsData StatsData
+	err = json.NewDecoder(bytes.NewReader(value)).Decode(&statsData)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	stats := make(map[string]int)
+	for _, stat := range statsData.Stats {
+		stats[stat.Stat.Name] = stat.Value
+	}
+
+	var pokemon Pokemon
+	err = json.NewDecoder(bytes.NewReader(value)).Decode(&pokemon)
+	if err != nil {
+		return Pokemon{}, err
+	}
+	pokemon.Types = types
+	pokemon.Stats = stats
+	return pokemon, nil
+}
